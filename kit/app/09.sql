@@ -1,0 +1,6 @@
+BEGIN;
+SET LOCAL ROLE rewards_owner;
+SET LOCAL search_path=rewards,pg_catalog;
+REVOKE ALL ON FUNCTION end_staff_sessions() FROM PUBLIC;
+ALTER DEFAULT PRIVILEGES FOR ROLE rewards_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+COMMIT;

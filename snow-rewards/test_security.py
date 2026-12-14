@@ -1,0 +1,52 @@
+import io,unittest,json
+from unittest.mock import Mock
+from pathlib import Path
+import server
+
+class Boundary(unittest.TestCase):
+    def setUp(self):
+        self.host=next(iter(server.HOSTS))
+        self.env=dict(HTTP_HOST=self.host,HTTP_ORIGIN='http://'+self.host,HTTP_X_SNOW='1',
+                      REQUEST_METHOD='POST',CONTENT_TYPE='application/json',PATH_INFO='/v1/logout')
+    def response(self,raw=b'{}',**kw):
+        env=dict(self.env,**{'wsgi.input':io.BytesIO(raw),'CONTENT_LENGTH':str(len(raw))})
+        env.update(kw)
+        result=[]
+        data=b''.join(server.app(env,lambda status,headers:result.extend([status,dict(headers)])))
+        return (*result,data)
+    def test_content_policy(self):
+        status,headers,doc=self.response(REQUEST_METHOD='GET',PATH_INFO='/')
+        self.assertTrue(status.startswith('200'))
+        self.assertIn("script-src 'self';",headers['Content-Security-Policy'])
+        self.assertIn("object-src 'none'",headers['Content-Security-Policy'])
+        self.assertEqual(headers['Referrer-Policy'],'no-referrer')
+        self.assertNotIn(b'<script>',doc)
+        self.assertIn(b'main.js',doc)
+    def test_static_assets(self):
+        import re
+        for path in re.findall('src="([^"]+\\.js)"',(server.ROOT/'index.html').read_text()):
+            status,headers,data=self.response(REQUEST_METHOD='GET',PATH_INFO='/'+path)
+            self.assertTrue(status.startswith('200'))
+            self.assertEqual(headers['Content-Type'],'application/javascript')
+            self.assertTrue(data)
+    def test_invalid_json(self):
+        for raw in (b'{"email":"a","email":"b"}',b'{"email":"a\\u0000b"}',b'{"email":NaN}',b'{"email":"\\ud800"}',b'[]',b'\xff'):
+            with self.subTest(raw=raw):
+                status,headers,data=self.response(raw,PATH_INFO='/v1/challenges')
+                self.assertTrue(status.startswith('400'))
+                self.assertEqual(headers['Cache-Control'],'no-store')
+                self.assertEqual(json.loads(data),{'error':'Invalid request.'})
+                self.assertEqual(headers['Content-Type'],'application/json')
+    def test_truncated(self):
+        self.assertTrue(self.response(CONTENT_LENGTH='5')[0].startswith('400'))
+    def test_denial_audit(self):
+        db=Mock()
+        db.execute.return_value.fetchone.side_effect=[(1,),None]
+        status,_,_=server.transact(db,server.HOSTS[self.host],'/v1/sessions',{'code':'fixture-token','version':'1'},b'',b'key')
+        self.assertEqual(status,401)
+        self.assertEqual(db.execute.call_args.args[1],(None,'member verification denied'))
+    def test_no_caching(self):
+        status,headers,data=self.response(HTTP_HOST='not-a-shop')
+        self.assertTrue(status.startswith('400'))
+        self.assertEqual(headers['Cross-Origin-Resource-Policy'],'same-origin')
+        self.assertNotIn(b'not-a-shop',data)

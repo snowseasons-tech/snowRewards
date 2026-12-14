@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snow Rewards · Billing lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#173d35;font:15px/1.5 system-ui,sans-serif}header{background:#103f36;color:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:19px 6%}header b{font-size:22px}header span{background:#315f50;padding:6px 15px;border-radius:30px;font-size:13px}main{max-width:1040px;margin:36px auto;padding:0 20px}h1{font:42px Georgia;letter-spacing:-1.4px;margin:10px 0}p,small{color:#53685f}button,select{border:1px solid #c6d4ca;background:white;font:600 15px system-ui;color:inherit;padding:12px;border-radius:12px;cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}button[aria-pressed=true]{background:#164c40;color:white}article{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{background:white;padding:26px;border-radius:21px;border:1px solid #dfe6dc}label{display:grid;gap:6px;margin:16px 0}h2{margin:0;font-size:19px}select{width:100%}.bill{background:#16483e;color:white}.bill p,.bill small{color:#d9eee0}strong{font:50px Georgia;display:block;color:#ffdd97}li{padding:9px 0;border-bottom:1px solid #ffffff33}ul{list-style:none;padding:0}footer{margin:22px 0;font-size:13px;color:#51695e}#state{color:#17483d}#state option{color:#17483d}button:focus-visible,select:focus-visible{outline:3px solid #d4993a}@media(max-width:650px){article{grid-template-columns:1fr}section{padding:19px}h1{font-size:34px}}
+</style>
+<header><b>❄ Snow Rewards</b><span>Offline preview · No charges</span></header>
+<main><small>SNOW SEASONS TECH &nbsp; / &nbsp; STAGE 10</small><h1>Plans and access</h1><p>Compare proposed USD prices and see how an account changes when a payment succeeds or a plan ends.</p>
+<nav><button data-model="hosted">Hosted subscription</button><button data-model="download">Self-hosted download</button><button data-model="managed">Managed white label</button></nav>
+<article><section><h2>Test an account</h2>
+<label>Shop<select id="shop"><option>Daily Bean</option><option>Bottle Club</option><option>Cloud Club</option></select></label>
+<label>Edition<select id="tier"><option value="starter">Starter</option><option value="professional">Professional</option><option value="business">Business</option><option value="white-label" hidden>White label</option></select></label>
+<label id="periodLabel">Billing schedule<select id="period"><option value="month">Monthly</option><option value="year">Annual</option></select></label>
+<label>Simulate account status<select id="state"></select></label>
+<p id="explanation"></p><button id="reset">Reset example</button></section>
+<section class="bill" aria-live="polite"><small id="model"></small><strong id="price"></strong><p id="detail"></p><h2 id="heading"></h2><ul id="features"></ul><small id="limit"></small></section></article>
+<footer>Internal planning only. Prices exclude tax. Branding is available in the white-label demo. Live domains and multi-site operation are pending. No payment details are collected.</footer></main>
+<script>
+const offers=OFFERS_JSON,features=FEATURES_JSON,$=id=>document.getElementById(id)
+let model='hosted'
+function choose(m){
+ model=m
+ document.querySelectorAll('[data-model]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===m))
+ $('tier').disabled=m==='managed'
+ $('tier').options[3].hidden=m!=='managed'
+ if(m==='managed')$('tier').value='white-label'
+ else if($('tier').value==='white-label')$('tier').value='professional'
+ $('periodLabel').style.display=m==='hosted'?'grid':'none'
+ const states=m==='download'?['active','pending','refunded','unverified']:['active','pending','suspended','canceled','expired']
+ $('state').replaceChildren(...states.map(x=>new Option(x[0].toUpperCase()+x.slice(1),x)))
+ render()
+}
+function render(){
+ const t=$('tier').value,p=$('period').value,active=$('state').value==='active',coffee=$('shop').selectedIndex===0
+ const offer=offers[model+'-'+t+(model==='hosted'?'-'+p:'')]
+ const price=offer[2].reduce((sum,l)=>sum+l[1],0)/100
+ $('model').textContent=$('shop').value+' · PROPOSED INITIAL PRICE'
+ $('price').textContent='$'+price.toLocaleString('en-US')
+ $('detail').textContent=model==='download'?'One-time purchase. Customer hosts and operates the software.':model==='managed'?'$499 setup + $199 first month. Then $199 monthly.':p==='year'?'Per year. Two months less than twelve monthly payments.':'Per month. Managed hosting.'
+ $('heading').textContent=active?'Available in this scenario':'Limited access'
+ const items=active?[coffee?'Coffee stamps and redemption':$('shop').selectedIndex===1?'Event reservations':'Warranty and recall records']:['View existing membership']
+ if(active&&coffee&&features[t].includes('reports'))items.push('Owner reports and CSV export','Coffee program settings')
+ if(active&&features[t].includes('branding'))items.push('Brand studio and membership card design')
+ if(!active&&coffee)items.push('Redeem previously earned rewards')
+ if(!active&&!coffee)items.push('View existing records')
+ $('features').replaceChildren(...items.map(x=>{const li=document.createElement('li');li.textContent='✓  '+x;return li}))
+ $('limit').textContent=coffee?'A plan cannot bypass shop approval, staff roles or receipt checks.':'Membership services only. Regulated purchase incentives stay disabled.'
+ $('explanation').textContent=active?(model==='download'?'Signed test license bound to one installation.':'Signed access refreshes at least daily.'):'No new stamps or paid service actions. Refunded offline copies require a replacement license to reflect revocation.'
+}
+document.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>choose(b.dataset.model))
+document.querySelectorAll('select').forEach(s=>s.onchange=render)
+$('reset').onclick=()=>{$('tier').value='professional';$('period').value='month';$('shop').selectedIndex=0;choose('hosted')}
+$('reset').onclick()
+</script></html>

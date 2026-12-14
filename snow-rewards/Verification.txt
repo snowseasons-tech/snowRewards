@@ -1,0 +1,60 @@
+test_catalog (test_billing.Billing.test_catalog) ... ok
+test_existing_rewards (test_billing.Billing.test_existing_rewards) ... ok
+test_hold_pending (test_billing.Billing.test_hold_pending) ... ok
+test_live_key (test_billing.Billing.test_live_key) ... ok
+test_mismatch (test_billing.Billing.test_mismatch) ... ok
+test_price_mismatch (test_billing.Billing.test_price_mismatch) ... ok
+test_refund (test_billing.Billing.test_refund) ... ok
+test_renewal (test_billing.Billing.test_renewal) ... ok
+test_reuse_key (test_billing.Billing.test_reuse_key) ... ok
+test_runtime_grant (test_billing.Billing.test_runtime_grant) ... ok
+test_signed_binding (test_billing.Billing.test_signed_binding) ... ok
+test_unpaid (test_billing.Billing.test_unpaid) ... ok
+test_webhook (test_billing.Billing.test_webhook) ... ok
+test_wrong_subscription (test_billing.Billing.test_wrong_subscription) ... ok
+test_demo (test_brand.BrandTests.test_demo) ... ok
+test_domain (test_brand.BrandTests.test_domain) ... ok
+test_logo (test_brand.BrandTests.test_logo) ... ok
+test_plan (test_brand.BrandTests.test_plan) ... ok
+test_untrusted (test_brand.BrandTests.test_untrusted) ... ok
+test_lookup_throttling (test_engine.Engine.test_lookup_throttling) ... ok
+test_lookup_validation (test_engine.Engine.test_lookup_validation) ... ok
+test_policy (test_engine.Engine.test_policy) ... ok
+test_requires_key (test_engine.Engine.test_requires_key) ... ok
+test_retry (test_engine.Engine.test_retry) ... ok
+test_reversal (test_engine.Engine.test_reversal) ... ok
+test_scanner_script (test_engine.Engine.test_scanner_script) ... ok
+test_status (test_engine.Engine.test_status) ... ok
+test_throttle (test_engine.Engine.test_throttle) ... ok
+test_trusted_fields (test_engine.Engine.test_trusted_fields) ... ok
+test_context (test_local.Tests.test_context) ... ok
+test_csrf (test_local.Tests.test_csrf) ... ok
+test_host (test_local.Tests.test_host) ... ok
+test_origin (test_local.Tests.test_origin) ... ok
+test_otp (test_local.Tests.test_otp) ... ok
+test_password (test_local.Tests.test_password) ... ok
+test_pg (test_local.Tests.test_pg) ... ok
+test_privilege_injection (test_local.Tests.test_privilege_injection) ... ok
+test_code_hashes (test_member.MemberTests.test_code_hashes) ... ok
+test_no_incentives (test_member.MemberTests.test_no_incentives) ... ok
+test_profile_validation (test_member.MemberTests.test_profile_validation) ... ok
+test_progress (test_member.MemberTests.test_progress) ... ok
+test_staff_denied (test_member.MemberTests.test_staff_denied) ... ok
+test_90_days (test_reports.Reports.test_90_days) ... ok
+test_invalid_dates (test_reports.Reports.test_invalid_dates) ... ok
+test_no_tenant_override (test_reports.Reports.test_no_tenant_override) ... ok
+test_staff_access (test_reports.Reports.test_staff_access) ... ok
+test_bad_dates (test_services.Services.test_bad_dates) ... ok
+test_capacity (test_services.Services.test_capacity) ... ok
+test_identity (test_services.Services.test_identity) ... ok
+test_match (test_services.Services.test_match) ... ok
+test_no_override (test_services.Services.test_no_override) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.237s
+
+OK
+PASS: brand editor reset, base color contrast selection, invalid image rejection, pending domain, saved revision
+PASS: code and receipt validation, simulated QR capture and stream shutdown, fallback, roles, pending recovery, one write
+Analytics checks passed. Sample week: 148 paid visits, 16 redemptions, 54 returning earners out of 113
+Privileged PostgreSQL single-user mode. Browser rendering, physical camera, host roles and HTTPS/DNS verification remain pending.

@@ -1,0 +1,57 @@
+{
+  "version": "0.13.0-rc1",
+  "mode": "local",
+  "label": "workspace",
+  "python": "3.14.4",
+  "utc": "2026-12-14T16:30:30.558534+00:00",
+  "gates": [
+    {
+      "gate": "application",
+      "exit": 0,
+      "tests": 57,
+      "status": "PASS",
+      "seconds": 1.32
+    },
+    {
+      "gate": "packaging",
+      "exit": 0,
+      "tests": 17,
+      "status": "PASS",
+      "seconds": 1.57
+    },
+    {
+      "gate": "cashier",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.04
+    },
+    {
+      "gate": "analytics",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.03
+    },
+    {
+      "gate": "branding",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "gate": "manifest",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.0
+    }
+  ],
+  "release": "HOLD",
+  "manifest": "e50f43fe8e8b421014b4adec97a2ee5b77d22db974ee112442fdca869de02980",
+  "manual": [
+    "Physical camera and accessibility",
+    "Stripe sandbox",
+    "Production auth, TLS and dependency sign-off",
+    "Normal database roles, HTTP and concurrent sessions",
+    "Container install, restart, restore and rollback"
+  ],
+  "suite": "PASS"
+}

@@ -1,0 +1,67 @@
+{
+  "version": "0.13.0-rc1",
+  "mode": "full",
+  "label": "workspace",
+  "python": "3.14.4",
+  "utc": "2026-12-14T16:30:33.604007+00:00",
+  "gates": [
+    {
+      "gate": "application",
+      "exit": 0,
+      "tests": 57,
+      "status": "PASS",
+      "seconds": 1.34
+    },
+    {
+      "gate": "packaging",
+      "exit": 0,
+      "tests": 17,
+      "status": "PASS",
+      "seconds": 1.57
+    },
+    {
+      "gate": "cashier",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.04
+    },
+    {
+      "gate": "analytics",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.03
+    },
+    {
+      "gate": "branding",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.03
+    },
+    {
+      "gate": "manifest",
+      "exit": 0,
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "gate": "http_roles_races",
+      "exit": 1,
+      "reason": "Check psycopg and PostgreSQL availability",
+      "status": "FAIL",
+      "seconds": 0.09
+    },
+    {
+      "gate": "docker_recovery",
+      "status": "SKIP",
+      "seconds": 0.0
+    }
+  ],
+  "release": "HOLD",
+  "manifest": "e50f43fe8e8b421014b4adec97a2ee5b77d22db974ee112442fdca869de02980",
+  "manual": [
+    "Physical camera and accessibility",
+    "Stripe sandbox",
+    "Production auth, TLS and dependency sign-off"
+  ],
+  "suite": "FAIL"
+}

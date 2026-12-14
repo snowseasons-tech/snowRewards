@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snow Rewards · Sign in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2ec;font:16px/1.5 system-ui;color:#163c34}main{max-width:510px;margin:6vh auto;padding:18px}header{padding:32px;color:white;background:#164b40;border-radius:24px 24px 0 0}h1{font:40px Georgia;margin:14px 0 0}section{background:white;padding:26px;border-radius:0 0 24px 24px}input,button{font:inherit;border:1px solid #aac1b6;border-radius:10px;padding:11px;width:100%;margin:6px 0 16px}button{background:#174d41;color:white;cursor:pointer;font-weight:600}button.alt{background:#eef5f0;color:#153c31}input[type=checkbox]{width:auto}p,small{color:#4a6257}#notice{color:#853221}h2{margin:0 0 16px}a{color:#165d48}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.pass{background:linear-gradient(135deg,#123b36,#205d50);border-radius:18px;color:#fff;padding:20px;margin-bottom:12px}.pass small{color:#d7eee2;letter-spacing:1px}.pass h2{margin:12px 0;font:24px Georgia}.pass button{background:#ffdb96;color:#183a31;margin:14px 0 0}#dots{display:flex;gap:4px}#dots span{display:grid;place-items:center;flex:1;aspect-ratio:1;border-radius:50%;border:1px dashed #ffe0aa;font-size:12px}.filled{background:#ffe0aa;color:#193d36}#codeBox{text-align:center}canvas{width:210px;max-width:100%;margin:16px auto 0;display:block;image-rendering:pixelated}#fallback{font: bold 24px monospace;letter-spacing:3px;margin:6px}.event{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid #dce5dc}.event small{display:block}.event b{white-space:nowrap;font-size:14px}#role{overflow-wrap:anywhere}#logout{margin-top:18px}
+#camera{width:100%;border-radius:15px}select{font:inherit;padding:12px;width:100%;border-radius:10px;background:white}#eventId,#pendingKey{overflow-wrap:anywhere;font:14px monospace;padding:14px;background:#edf1ee;margin:8px 0 18px}#deskNote:not(:empty){padding:13px;background:#fff0c9;margin:12px 0;border-radius:12px}#customer{overflow-wrap:anywhere}.services{margin:12px 0 24px;padding:20px;background:#f3f6ee;border-radius:18px;overflow-wrap:anywhere}.services article,.services form{padding:16px;background:white;border-radius:14px;margin:12px 0}.services h3{margin:0}.services button{display:block}.services input{max-width:100%}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;color:#203e38;font:15px/1.5 system-ui;margin-bottom:22px}
+.studio *{box-sizing:border-box}
+.brandForm,.brandPreview{background:#fff;border:1px solid #dce3db;border-radius:20px;padding:24px;min-width:0}
+.studio h2{font:normal 28px Georgia;margin:0 0 16px}
+.studio label{display:block;font-size:14px;font-weight:600;margin-top:13px}
+.studio input,.studio select,.studio button{width:100%;margin:5px 0;padding:10px 12px;border:1px solid #c8d5cd;border-radius:10px;font:14px system-ui;background:white;color:#203e38}
+.studio button{font-weight:600;cursor:pointer}
+.studio button:hover{filter:brightness(.94)}
+.studio button:disabled{opacity:.55}
+.studio small{font-size:12px;color:#52665d}
+.previewTop,.logoLine,.studioActions,.brandSwatches,.brandBand,.beanDots{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logoLine button{font-size:12px;width:auto;padding:5px 10px}
+.studio .creditLine{display:flex;gap:8px;align-items:center}
+.studio input[type=checkbox]{width:18px;height:18px}
+.brandSwatches input,.brandSwatches button{border-radius:50%;padding:0;width:32px;height:32px;flex-shrink:1;cursor:pointer}
+.studioActions{margin-top:14px}
+.studioActions button:first-child{background:#163e35;color:white}
+.studio [role=status]{font-size:13px;margin-top:7px}
+.brandPreview{background:#e5ebe3}
+.sampleApp{max-width:355px;margin:35px auto 16px;border:6px solid #19312d;border-radius:32px;overflow:hidden;background:white;box-shadow:0 18px 32px #273c3324}
+.brandBand{justify-content:flex-start;padding:20px;background:var(--shop-color);color:var(--shop-ink);overflow-wrap:anywhere}
+canvas[data-mark]{display:inline-block;width:44px;height:44px;margin:0;padding:3px;background:white;border-radius:12px;image-rendering:auto;flex-shrink:0}
+.sampleInside{padding:20px}
+.sampleInside h2{margin:6px 0 20px;overflow-wrap:anywhere}
+.sampleCard,body[data-pattern] .pass{background-color:var(--shop-color);color:var(--shop-ink);background-image:none;overflow-wrap:anywhere}
+.sampleCard{padding:19px;border-radius:18px;min-height:170px}
+.sampleCard>span{font-size:10px;letter-spacing:1.8px}
+[data-pattern=alpine] .sampleCard,body[data-pattern=alpine] .pass{background-image:linear-gradient(145deg,transparent 55%,#ffffff12 55% 69%,transparent 69%),linear-gradient(45deg,transparent 51%,#ffffff0d 51%)}
+[data-pattern=classic] .sampleCard,body[data-pattern=classic] .pass{outline:1px solid currentColor;outline-offset:-7px}
+[data-pattern=orbit] .sampleCard,body[data-pattern=orbit] .pass{background-image:repeating-radial-gradient(circle at 105% 5%,transparent 0 14px,#ffffff1a 15px 16px)}
+.beanDots{gap:4px;margin-bottom:10px}
+.beanDots span{flex:1;border:1px solid currentColor;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:12px}
+.beanDots span:not(:last-child){background:white;color:#17392e}
+.sampleButton,body[data-pattern] button:not(.alt):not(.studio button):not(.reports button){background:var(--shop-color);color:var(--shop-ink)}
+.sampleButton{text-align:center;padding:12px;border-radius:12px;margin:18px 0}
+body[data-pattern] header{background:var(--shop-color);color:var(--shop-ink);overflow-wrap:anywhere}
+body[data-pattern] .pass small,body[data-pattern] #dots span{color:inherit;border-color:currentColor}
+body[data-pattern] #dots .filled{background:#fff;color:#133f35}
+main:has(.studio){max-width:1060px}
+@media(max-width:800px){.studio{grid-template-columns:1fr}.brandForm,.brandPreview{padding:16px}.sampleApp{margin:16px auto}.sampleInside{padding:14px}}
+
+/* reports */main:has(.reports){max-width:1120px;margin:20px auto}
+.reports{color:#193c35;font:15px/1.5 system-ui,sans-serif;padding:12px 0 32px;text-align:left}
+.reports *{box-sizing:border-box}
+.reports h2{font:normal clamp(30px,4vw,42px) Georgia;margin:6px 0;letter-spacing:-1px}
+.reports h3{font-size:18px;letter-spacing:-.4px;margin:10px 0}
+.reports small,.reports p{color:#526b63;font-size:13px}
+.reports p{margin:12px 0}
+.reports .rhead,.reports .rfilters,.reports .rquick,.reports .rnav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.reports .rhead{justify-content:space-between}
+.reports .rfilters{align-items:end;margin-top:16px}
+.reports .rfilters label{display:grid;gap:3px;font-size:13px}
+.reports button,.reports input,.reports textarea{border:1px solid #cddbd4;padding:10px 14px;border-radius:10px;background:white;color:#174b3f;cursor:pointer;font:600 14px system-ui;margin:0;width:auto}
+.reports button:hover{background:#ddede1}
+.reports button:disabled{opacity:.5;cursor:default}
+.reports button:focus-visible{outline:3px solid #bc701a}
+.reports button[aria-pressed=true],.reports .rfilters button,.reports .rprimary{background:#154c40;color:#fff}
+.reports textarea{width:100%;font:14px monospace;cursor:text}
+.rkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rkpis>div,.rpanel{padding:20px;border-radius:18px;border:1px solid #dbe4dc;background:#fff;min-width:0}
+.rkpis>div:first-child{background:#174b3f;color:white;border-color:#174b3f}
+.rkpis>div:first-child small{color:#e6f2ec}
+.rkpis b{display:block;font:normal 38px Georgia;margin:7px 0}
+.rpanel{margin-top:16px}
+.rnav{margin-top:22px}
+.rbars{display:flex;gap:clamp(2px,1vw,12px);align-items:flex-end;height:170px;margin:18px 0 6px;background:repeating-linear-gradient(to top,#e3ebe6 0px 1px,transparent 1px 25%)}
+.reports .rbars button{flex:1;min-width:3px;max-width:120px;background:#39816c;border:none;border-radius:6px 6px 0 0;padding:0;margin:auto auto 0}
+.reports .rbars button:hover,.reports .rbars button:focus{background:#dfa247}
+.rtable{overflow:auto;margin:15px 0}
+.rtable table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtable td,.rtable th{padding:12px 14px;border-bottom:1px solid #e4ebe5}
+.rtable th{color:#456258;background:#eef4ee;font-size:13px}
+@media(max-width:760px){.rkpis{grid-template-columns:1fr 1fr;gap:8px}.rkpis>div,.rpanel{padding:13px}.reports .rfilters label{width:calc(50% - 4px)}.reports input{width:100%;min-width:0;padding:9px 3px}.reports button{padding:10px;font-size:13px}.rkpis b{font-size:30px}.reports .rhead b{font-size:12px}.reports{font-size:14px}}
+</style><main><header><canvas data-mark></canvas> &nbsp; LOCAL TEST<h1 data-name id="brand"></h1></header><section><div id="notice" role="status"></div><div id="panel">Checking session…</div></section><p><span data-credit>Powered by Snow Seasons Tech · </span>Stage 11 · Synthetic accounts only. Each shop has a separate sign-in.</p></main>
+<script src="brand.js"></script><script src="services.js"></script><script src="reports.js"></script><script src="cashier.js"></script><script src="qr.js"></script><script src="main.js"></script></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Bean · Checkout demo</title>
+<style>STYLES</style><main><header>❄ &nbsp; SNOW REWARDS · OFFLINE PREVIEW<h1>Daily Bean</h1></header><section>
+<details open><summary>Sample card · Avery</summary><p>Use <b>1234 5678</b> or fill the sample code. Earn the ninth stamp on receipt 1001. Then redeem on 1002. This preview reuses a sample card. Live cards rotate after posting.</p>
+<button class="alt" id="fill">Fill sample code</button><label><input id="lost" type="checkbox"> Lose next confirmation</label></details>
+<div id="desk"></div><hr><p>Simulated owner access · No server, payments or real card checks. Refresh to reset.</p></section></main>
+<script>
+CASHIER
+let units=8, seq=0
+const entries=new Map(),receipts=new Set()
+deskRequest=async function(path,body,key){
+ const fail=(message,status)=>{throw Object.assign(Error(message),{status})}
+ if(path==='cashier/lookup'){
+  if(body.memberCode!=='12345678'&&body.memberCode!=='DEMO0123456789012345678901234567')fail('code_expired',410)
+  if(units<0)fail('review_required',409)
+  return {name:'Avery Stone',rewards:Math.floor(units/9),stamps:units%9,expires:new Date(Date.now()+60000).toISOString(),version:1}
+ }
+ if(path.startsWith('requests/'))return entries.get(path.slice(9))||fail('not_found',404)
+ if(entries.has(key))return entries.get(key)
+ let kind=body.kind,delta
+ if(path==='receipts'){
+  const receipt=body.till+'-'+body.receipt
+  if(receipts.has(receipt))fail('duplicate_receipt',409)
+  delta=kind==='earn'?1:-9
+  if(units+delta<0)fail('insufficient_balance',409)
+  receipts.add(receipt)
+ }else{
+  const orig=[...entries.values()].find(e=>e.eventId===path.split('/')[1])
+  if(!orig||orig.kind==='reverse')fail('not_found',404)
+  if(orig.reversed)fail('already_reversed',409)
+  orig.reversed=true;delta=-orig.delta;kind='reverse'
+ }
+ units+=delta
+ const event={eventId:crypto.randomUUID(),kind,delta,businessDay:'Demo day'}
+ entries.set(key,event)
+ const lost=document.getElementById('lost')
+ if(lost.checked){lost.checked=false;throw Error('Lost response')}
+ return event
+}
+mountDesk(document.getElementById('desk'),{role:'owner',desk:crypto.randomUUID()},'bean')
+document.getElementById('fill').onclick=()=>{
+ const input=document.getElementById('code')
+ if(input){input.value='1234 5678';input.focus()}
+}
+</script></html>

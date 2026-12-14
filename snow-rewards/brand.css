@@ -1,0 +1,40 @@
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;color:#203e38;font:15px/1.5 system-ui;margin-bottom:22px}
+.studio *{box-sizing:border-box}
+.brandForm,.brandPreview{background:#fff;border:1px solid #dce3db;border-radius:20px;padding:24px;min-width:0}
+.studio h2{font:normal 28px Georgia;margin:0 0 16px}
+.studio label{display:block;font-size:14px;font-weight:600;margin-top:13px}
+.studio input,.studio select,.studio button{width:100%;margin:5px 0;padding:10px 12px;border:1px solid #c8d5cd;border-radius:10px;font:14px system-ui;background:white;color:#203e38}
+.studio button{font-weight:600;cursor:pointer}
+.studio button:hover{filter:brightness(.94)}
+.studio button:disabled{opacity:.55}
+.studio small{font-size:12px;color:#52665d}
+.previewTop,.logoLine,.studioActions,.brandSwatches,.brandBand,.beanDots{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logoLine button{font-size:12px;width:auto;padding:5px 10px}
+.studio .creditLine{display:flex;gap:8px;align-items:center}
+.studio input[type=checkbox]{width:18px;height:18px}
+.brandSwatches input,.brandSwatches button{border-radius:50%;padding:0;width:32px;height:32px;flex-shrink:1;cursor:pointer}
+.studioActions{margin-top:14px}
+.studioActions button:first-child{background:#163e35;color:white}
+.studio [role=status]{font-size:13px;margin-top:7px}
+.brandPreview{background:#e5ebe3}
+.sampleApp{max-width:355px;margin:35px auto 16px;border:6px solid #19312d;border-radius:32px;overflow:hidden;background:white;box-shadow:0 18px 32px #273c3324}
+.brandBand{justify-content:flex-start;padding:20px;background:var(--shop-color);color:var(--shop-ink);overflow-wrap:anywhere}
+canvas[data-mark]{display:inline-block;width:44px;height:44px;margin:0;padding:3px;background:white;border-radius:12px;image-rendering:auto;flex-shrink:0}
+.sampleInside{padding:20px}
+.sampleInside h2{margin:6px 0 20px;overflow-wrap:anywhere}
+.sampleCard,body[data-pattern] .pass{background-color:var(--shop-color);color:var(--shop-ink);background-image:none;overflow-wrap:anywhere}
+.sampleCard{padding:19px;border-radius:18px;min-height:170px}
+.sampleCard>span{font-size:10px;letter-spacing:1.8px}
+[data-pattern=alpine] .sampleCard,body[data-pattern=alpine] .pass{background-image:linear-gradient(145deg,transparent 55%,#ffffff12 55% 69%,transparent 69%),linear-gradient(45deg,transparent 51%,#ffffff0d 51%)}
+[data-pattern=classic] .sampleCard,body[data-pattern=classic] .pass{outline:1px solid currentColor;outline-offset:-7px}
+[data-pattern=orbit] .sampleCard,body[data-pattern=orbit] .pass{background-image:repeating-radial-gradient(circle at 105% 5%,transparent 0 14px,#ffffff1a 15px 16px)}
+.beanDots{gap:4px;margin-bottom:10px}
+.beanDots span{flex:1;border:1px solid currentColor;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:12px}
+.beanDots span:not(:last-child){background:white;color:#17392e}
+.sampleButton,body[data-pattern] button:not(.alt):not(.studio button):not(.reports button){background:var(--shop-color);color:var(--shop-ink)}
+.sampleButton{text-align:center;padding:12px;border-radius:12px;margin:18px 0}
+body[data-pattern] header{background:var(--shop-color);color:var(--shop-ink);overflow-wrap:anywhere}
+body[data-pattern] .pass small,body[data-pattern] #dots span{color:inherit;border-color:currentColor}
+body[data-pattern] #dots .filled{background:#fff;color:#133f35}
+main:has(.studio){max-width:1060px}
+@media(max-width:800px){.studio{grid-template-columns:1fr}.brandForm,.brandPreview{padding:16px}.sampleApp{margin:16px auto}.sampleInside{padding:14px}}

@@ -1,0 +1,32 @@
+main:has(.reports){max-width:1120px;margin:20px auto}
+.reports{color:#193c35;font:15px/1.5 system-ui,sans-serif;padding:12px 0 32px;text-align:left}
+.reports *{box-sizing:border-box}
+.reports h2{font:normal clamp(30px,4vw,42px) Georgia;margin:6px 0;letter-spacing:-1px}
+.reports h3{font-size:18px;letter-spacing:-.4px;margin:10px 0}
+.reports small,.reports p{color:#526b63;font-size:13px}
+.reports p{margin:12px 0}
+.reports .rhead,.reports .rfilters,.reports .rquick,.reports .rnav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.reports .rhead{justify-content:space-between}
+.reports .rfilters{align-items:end;margin-top:16px}
+.reports .rfilters label{display:grid;gap:3px;font-size:13px}
+.reports button,.reports input,.reports textarea{border:1px solid #cddbd4;padding:10px 14px;border-radius:10px;background:white;color:#174b3f;cursor:pointer;font:600 14px system-ui;margin:0;width:auto}
+.reports button:hover{background:#ddede1}
+.reports button:disabled{opacity:.5;cursor:default}
+.reports button:focus-visible{outline:3px solid #bc701a}
+.reports button[aria-pressed=true],.reports .rfilters button,.reports .rprimary{background:#154c40;color:#fff}
+.reports textarea{width:100%;font:14px monospace;cursor:text}
+.rkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rkpis>div,.rpanel{padding:20px;border-radius:18px;border:1px solid #dbe4dc;background:#fff;min-width:0}
+.rkpis>div:first-child{background:#174b3f;color:white;border-color:#174b3f}
+.rkpis>div:first-child small{color:#e6f2ec}
+.rkpis b{display:block;font:normal 38px Georgia;margin:7px 0}
+.rpanel{margin-top:16px}
+.rnav{margin-top:22px}
+.rbars{display:flex;gap:clamp(2px,1vw,12px);align-items:flex-end;height:170px;margin:18px 0 6px;background:repeating-linear-gradient(to top,#e3ebe6 0px 1px,transparent 1px 25%)}
+.reports .rbars button{flex:1;min-width:3px;max-width:120px;background:#39816c;border:none;border-radius:6px 6px 0 0;padding:0;margin:auto auto 0}
+.reports .rbars button:hover,.reports .rbars button:focus{background:#dfa247}
+.rtable{overflow:auto;margin:15px 0}
+.rtable table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtable td,.rtable th{padding:12px 14px;border-bottom:1px solid #e4ebe5}
+.rtable th{color:#456258;background:#eef4ee;font-size:13px}
+@media(max-width:760px){.rkpis{grid-template-columns:1fr 1fr;gap:8px}.rkpis>div,.rpanel{padding:13px}.reports .rfilters label{width:calc(50% - 4px)}.reports input{width:100%;min-width:0;padding:9px 3px}.reports button{padding:10px;font-size:13px}.rkpis b{font-size:30px}.reports .rhead b{font-size:12px}.reports{font-size:14px}}

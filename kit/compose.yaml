@@ -1,0 +1,52 @@
+x-base: &base
+  image: snow-rewards-eval:${PROJECT:?project_required}
+  user: "${LOCAL_UID:?uid_required}:${LOCAL_GID:?gid_required}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment:
+    SHOP: ${SHOP:?shop_required}
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:18-bookworm
+    entrypoint: ["/bin/sh","-ec"]
+    command: ['read -r POSTGRES_PASSWORD < /run/secrets/db_password; export POSTGRES_PASSWORD; exec docker-entrypoint.sh postgres']
+    environment:
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","postgres","-d","postgres"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+  setup:
+    <<: *base
+    profiles: [tools]
+    volumes:
+      - ./state/app:/run/app:ro
+      - ./state/setup:/run/setup:rw
+  web:
+    <<: *base
+    build: .
+    ports: ["127.0.0.1:8784:8784"]
+    volumes:
+      - ./state/app:/run/app:ro
+      - ./state/mail:/mail:rw
+    healthcheck:
+      test: ["CMD","python","runtime.py","health"]
+      interval: 8s
+      timeout: 6s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  pgdata:
+secrets:
+  db_password:
+    file: ./state/setup/admin
