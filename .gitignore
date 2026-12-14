@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+.env*
+*.key
+*.pem
+*.srb
+*.dump
+*.sqlite*
+state/
+*.zip
+/SHA256SUMS.txt
+/evidence/
+.operation.lock
