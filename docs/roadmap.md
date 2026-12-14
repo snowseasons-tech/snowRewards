@@ -1,6 +1,6 @@
 # Acceptance sequence
 
-1. Verify the Stage 13 import and reproducible build. Confirm private snowseasons-tech/snowRewards ownership before pushing. Protect main against force pushes and deletion. Require PR review and the verified check after its first successful run. Register the verified remote in Dev Center.
+1. Verify the Stage 13 import and reproducible build. Confirm snowseasons-tech/snowRewards ownership before pushing. The repository is public: commit synthetic data only. Protect main against force pushes and deletion. Require PR review and the verified check after its first successful run. Register the verified remote in Dev Center.
 2. Inspect T450 and Beelink2 prerequisites. On isolated hosts run qualify.py host --label t450 and qualify.py full --label beelink2 with unique --out paths. Record commit, host and results. Verify PostgreSQL roles, tenant isolation, concurrent HTTP, restart, restore and rollback.
 3. Review authentication, session controls, MFA, dependency integrity and privacy independently. Resolve blockers before real data.
 4. Test physical QR, mobile accessibility, earning, redemption, reversal, settlement and reports. Confirm branding and industry restrictions.
