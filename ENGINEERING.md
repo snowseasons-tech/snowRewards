@@ -1,6 +1,6 @@
 # Stage 13 engineering package
 
-The kit folder is the customer evaluation installer. The snow-rewards folder is the Stage 13 development source and includes billing operator code. Never distribute this engineering ZIP to customers. No private keys or active grants are supplied.
+The kit folder is the customer evaluation installer. The snow-rewards folder is the Stage 13 development source and includes billing operator code. Give customers only the installer ZIP, never this engineering ZIP. No private keys or active grants are supplied.
 
 From the stage13 directory, with the Stage 11 test dependencies and PostgreSQL 18 binaries available, run the following.
 
