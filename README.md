@@ -10,4 +10,4 @@ Run as a non-root user with Git, Bash, Python 3.14, cryptography 46, PostgreSQL 
 
     bash scripts/check.sh
 
-The check exports the current commit into a temporary directory, verifies the kit before rebuilding and compares the original Stage 13 archives on unchanged release inputs. Generated reports live in evidence/ by commit. Root JSON reports and TESTS.txt are historical. Host testing also requires the dependencies documented in SECURITY.md.
+The check exports the current commit into a temporary directory, verifies the kit before rebuilding and compares the original Stage 13 archives against the pinned RC hashes. Change the pins only during a reviewed release update. Generated reports live in evidence/ by commit. Root JSON reports and TESTS.txt are historical. Host testing also requires the dependencies documented in SECURITY.md.

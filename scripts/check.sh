@@ -22,9 +22,6 @@ git rev-parse "$sha" "$sha^{tree}" > "$out/revision"
     sha256sum -c SHA256SUMS.txt
     cp SHA256SUMS.txt "$out/build.sha256"
 )
-git rev-parse --verify 'stage13-baseline^{commit}' >/dev/null
-if git diff --quiet stage13-baseline "$sha" -- . ':!docs' ':!.github' ':!scripts' ':!README.md' ':!AGENTS.md' ':!.gitignore'; then
-    git show stage13-baseline:build.py | cmp - "$tmp/build.py"
-    (cd "$tmp" && sha256sum -c docs/stage13.sha256)
-fi
+# Pin the RC artifacts even in shallow checkouts without tags.
+(cd "$tmp" && sha256sum -c docs/stage13.sha256)
 echo "Evidence in $out"
