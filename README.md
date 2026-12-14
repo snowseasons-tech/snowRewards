@@ -1,6 +1,6 @@
 # Snow Rewards
 
-Private engineering project. Release status HOLD. Daily Bean supports coffee rewards. Bottle Club and Cloud Club keep regulated purchase incentives disabled.
+Loyalty rewards engineering project. Release status HOLD. All shops, members and records in this repository are synthetic test data. Daily Bean supports coffee rewards. Bottle Club and Cloud Club keep regulated purchase incentives disabled.
 
 Use snow-rewards/ for development. The separate kit/ runtime has installer-specific licensing, seeding and server behavior. Review shared changes in both trees. Only distribute an approved installer. See ENGINEERING.md and SECURITY.md.
 
