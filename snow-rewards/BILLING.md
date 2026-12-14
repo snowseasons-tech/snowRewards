@@ -1,6 +1,6 @@
 # Stage 10 • Test billing and licenses
 
-This package is for local engineering evaluation. Do not publish it or use real customer data. The standalone Snow-Rewards-Billing.html compares plans without contacting Stripe. The signed-in owner screen displays the installed grant. It does not sell a plan.
+This package is for local engineering evaluation. Use synthetic data only, never real customer data. The standalone Snow-Rewards-Billing.html compares plans without contacting Stripe. The signed-in owner screen displays the installed grant. It does not sell a plan.
 
 ## Catalog under review
 

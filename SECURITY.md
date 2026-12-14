@@ -1,5 +1,5 @@
 # Snow Rewards • Stage 13 security and qualification report
-December 14, 2026 • 0.13.0-rc1 • Internal testing only
+December 14, 2026 • 0.13.0-rc1 • Pre-release testing only
 
 **Decision — hold the pilot.** The local suite passes. The full qualification run stopped at the environment prerequisite for the HTTP tests. Neither Beelink2 nor the T450 has been verified. This is an engineering review and regression suite, not an independent security certification.
 

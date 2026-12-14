@@ -1,6 +1,6 @@
 # Qualification record • 0.13.0-rc1
 
-Internal development candidate, December 14, 2026. No installation or service changes were made on a customer host.
+Pre-release development candidate, December 14, 2026. No installation or service changes were made on a customer host.
 
 ## Executed in the build workspace
 
