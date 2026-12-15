@@ -119,9 +119,10 @@ document.addEventListener('submit',async e=>{
  try{
  const data=Object.fromEntries(new FormData(f))
  if(f.id==='email'){
- const terms=await api('program');await api('challenges',data)
- panel.innerHTML='<h2>Verify membership</h2><p>Copy the one-time code from the local mail file. It expires in ten minutes.</p><form id="sessions"><label>Code<input name="code" required></label><input name="version" type="hidden"><label><input type="checkbox" required> <span id="terms"></span></label><button>Verify and sign in</button></form>'
+ const terms=await api('program');const issued=await api('challenges',data)
+ panel.innerHTML='<h2>Verify membership</h2><p>Copy the one-time code from the local mail file. It expires in ten minutes.</p><form id="sessions"><label>Code<input name="code" required></label><input name="version" type="hidden"><input name="challenge" type="hidden"><label><input type="checkbox" required> <span id="terms"></span></label><button>Verify and sign in</button></form>'
  id('terms').textContent='I accept: '+terms.terms;id('sessions').elements.version.value=terms.version
+ id('sessions').elements.challenge.value=issued.challenge
  }else if(f.id==='me/codes'){hideCard();displayCode(await api(f.id,data))}
  else if(f.id==='older'){historyPage(await api('me/history',data))}
  else{hideCard();await api(f.id,data);await show()}

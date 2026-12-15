@@ -23,6 +23,12 @@ class Release(unittest.TestCase):
         for f in (ROOT/'kit/app').iterdir():
             if f.suffix not in ('.js','.html','.py','.sql') or f.name in ('server.py','seed.py','entitlement.py','runtime.py'):continue
             self.assertEqual(f.read_bytes(),(ROOT/'snow-rewards'/f.name).read_bytes(),f.name)
+    def test_server_parity(self):
+        development=(ROOT/'snow-rewards/server.py').read_text().split("if __name__=='__main__':")[0]
+        expected=development.replace("ROOT/('mail-'","Path('/mail')/('mail-'").replace(
+            "(ROOT/'local.key')","Path('/run/app/local.key')")
+        self.assertEqual((ROOT/'kit/app/server.py').read_text().rstrip(),expected.rstrip())
+
     def test_kit_response_policy(self):
         script="""import server
 def collect(status,headers):

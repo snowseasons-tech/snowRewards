@@ -11,3 +11,6 @@ state/
 /SHA256SUMS.txt
 /evidence/
 .operation.lock
+staff.json
+mail-*.txt
+*.pgpass

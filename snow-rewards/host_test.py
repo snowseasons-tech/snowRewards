@@ -14,7 +14,11 @@ def call(path,data=None,cookie='',host=hosts[0],expected=200,key=None):
         response=with_connection.getresponse()
         result=json.loads(response.read())
         assert response.status==expected,(path,response.status,result)
-        return result,response.getheader('Set-Cookie','').split(';')[0]
+        header=response.getheader('Set-Cookie','')
+        if path in ('staff','sessions','logout') and response.status in (200,201):
+            lifetime={'staff':1800,'sessions':28800,'logout':0}[path]
+            assert {'HttpOnly','SameSite=Strict',f'Max-Age={lifetime}'} <= set(header.split('; '))
+        return result,header.split(';')[0]
     finally:
         with_connection.close()
 
@@ -29,9 +33,9 @@ with psycopg.connect(os.environ['REWARDS_DSN']) as db:
     db.commit()
     assert q('SELECT count(*) FROM rewards.terms').fetchone()==(0,)
 print('RLS role checks passed')
-call('challenges',dict(email='avery@example.test'),expected=202)
+issued,_=call('challenges',dict(email='avery@example.test'),expected=202)
 code=(ROOT/('mail-'+HOSTS[hosts[0]]+'.txt')).read_text().strip()
-payload=dict(code=code,version='1')
+payload=dict(code=code,version='1',challenge=issued['challenge'])
 call('sessions',payload,host=hosts[1],expected=401)
 _,member=call('sessions',payload,expected=201)
 call('sessions',payload,expected=401)
@@ -44,10 +48,12 @@ first=call('me/codes',{},member,expected=201)[0]
 second=call('me/codes',{},member,expected=201)[0]
 assert first['qr']!=second['qr'] and len(first['typed'])==8
 call('me/codes',{},member,hosts[1],401)
-call('logout',{},member)
-call('challenges',dict(email='Avery@example.test'),expected=202)
+prior=member
+issued,_=call('challenges',dict(email='Avery@example.test'),expected=202)
+payload['challenge']=issued['challenge']
 payload['code']=(ROOT/('mail-'+HOSTS[hosts[0]]+'.txt')).read_text().strip()
 _,member=call('sessions',payload,expected=201)
+call('me',cookie=prior,expected=401)
 recovered=call('me',cookie=member)[0]
 assert recovered['name']=='Avery Stone' and recovered['events']==profile['events']
 print('Stage 05 profile, recovery, code rotation and ledger passed')
@@ -68,7 +74,8 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from server import digest
 import hashlib
-call('challenges',dict(email='avery@example.test'),expected=202)
+issued,_=call('challenges',dict(email='avery@example.test'),expected=202)
+payload['challenge']=issued['challenge']
 payload['code']=(ROOT/('mail-'+HOSTS[hosts[0]]+'.txt')).read_text().strip()
 _,member=call('sessions',payload,expected=201)
 cashier=sessions['cashier']
@@ -137,9 +144,9 @@ if time.time()%30>26: time.sleep(4)
 _,owner=call('staff',dict(login=row['login'],password=row['password'],otp=otp(row['secret'],int(time.time())//30)),host=bottle,expected=201)
 guests=[]
 for alias in ['guest1','guest2']:
-    call('challenges',dict(email=alias+'@example.test'),host=bottle,expected=202)
+    issued,_=call('challenges',dict(email=alias+'@example.test'),host=bottle,expected=202)
     code=(ROOT/('mail-'+HOSTS[bottle]+'.txt')).read_text().strip()
-    guests.append(call('sessions',dict(code=code,version='1'),host=bottle,expected=201)[1])
+    guests.append(call('sessions',dict(code=code,version='1',challenge=issued['challenge']),host=bottle,expected=201)[1])
 for guest in call('services',dict(action='view'),owner,bottle)[0]['members']:
     call('services',dict(action='verify',person=guest['id']),owner,bottle)
 event_id=call('services',dict(action='schedule',capacity=1,title='Community evening',starts=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat()),owner,bottle)[0]['events'][0]['id']
@@ -155,3 +162,16 @@ with ThreadPoolExecutor(2) as pool:
 assert sum(r.get('error')=='full' for r in outcomes)==1
 assert sum('events' in r and r['events'][0]['booked']==1 for r in outcomes)==1
 print('Bottle Club concurrent final-seat check passed')
+
+# Exhaust one synthetic challenge. Other requests must remain independent.
+issued,_=call('challenges',dict(email='limit@example.test'),expected=202)
+bad=dict(code='invalid',version='1',challenge=issued['challenge'])
+for _ in range(10):
+    call('sessions',bad,expected=401)
+call('sessions',bad,expected=429)
+for i in range(12):
+    issued,_=call('challenges',dict(email=f'check{i}@example.test'),expected=202)
+    code=(ROOT/('mail-'+HOSTS[hosts[0]]+'.txt')).read_text().strip()
+    _,cookie=call('sessions',dict(code=code,version='1',challenge=issued['challenge']),expected=201)
+    call('logout',{},cookie)
+print('Isolated verification budgets and cookie lifetime checks passed')

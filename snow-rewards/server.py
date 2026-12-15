@@ -9,6 +9,19 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 HOSTS = {name+'.localhost:8784': str(UUID(int=i)) for i,name in enumerate(('bean','bottle','cloud'),1)}
 COOKIE='snow_demo'
+
+def session_seconds(path):
+    if path == '/v1/staff':
+        return 1800
+    if path == '/v1/sessions':
+        return 28800
+    raise ValueError('Unknown session issuer')
+
+def verification_code(key,tenant,handle):
+    # Only the random handle goes to the browser. Deliver the proof separately.
+    message = f'member-proof-v1:{tenant}:{handle}'.encode()
+    return hmac.digest(key,message,'sha256').hex()
+
 ROOT=Path(__file__).resolve().parent
 def digest(x):
     return hashlib.sha256(x.encode()).digest()
@@ -72,7 +85,7 @@ def request(env):
         days=(date.fromisoformat(body['through'])-date.fromisoformat(body['from'])).days
         if not 0<=days<90: raise ValueError
         return HOSTS[host],path,body
-    fields={'/v1/me/profile':{'name'},'/v1/me/codes':set(),'/v1/me/history':{'before'},'/v1/challenges':{'email'},'/v1/sessions':{'code','version'},
+    fields={'/v1/me/profile':{'name'},'/v1/me/codes':set(),'/v1/me/history':{'before'},'/v1/challenges':{'email'},'/v1/sessions':{'code','version','challenge'},
             '/v1/staff':{'login','password','otp'},'/v1/logout':set(),'/v1/revoke':{'actor'}}
     if not isinstance(body,dict) or body.keys()!=fields.get(path): raise ValueError
     if any(type(x)!=str or not 1<=len(x)<=254 for x in body.values()): raise ValueError
@@ -88,8 +101,9 @@ def transact(db,t,path,b,token,key):
     def issue(person=None,site=None,actor=None):
         raw=secrets.token_urlsafe(32)
         q('DELETE FROM web_session WHERE tenant=scope() AND token=%s',(token,))
-        q('INSERT INTO web_session(tenant,token,person,site,actor) VALUES(scope(),%s,%s,%s,%s)',
-          (digest(raw),person,site,actor))
+        q("""INSERT INTO web_session(tenant,token,person,site,actor,expires)
+             VALUES(scope(),%s,%s,%s,%s,clock_timestamp()+make_interval(secs => %s))""",
+          (digest(raw),person,site,actor,session_seconds(path)))
         audit(person or actor,'login')
         return 201,{'ok':True},raw
     deny=(401,{'error':'Sign in again or check your credentials.'},None)
@@ -102,7 +116,21 @@ def transact(db,t,path,b,token,key):
         v,terms=one('SELECT version,body FROM terms WHERE tenant=scope() ORDER BY version DESC LIMIT 1')
         return 200,dict(version=str(v),terms=terms),None
     if path in ('/v1/challenges','/v1/staff','/v1/sessions'):
-        identity=b.get('email',b.get('login','verify')).strip().lower()
+        if path == '/v1/sessions':
+            handle=b['challenge']
+            handle_hash=digest(handle)
+            if not re.fullmatch(r'[A-Za-z0-9_-]{32}',handle) or not one(
+                    'SELECT 1 FROM challenge WHERE tenant=scope() AND token=%s AND expires>clock_timestamp()',handle_hash):
+                # One audit marker per tenant per five minutes. Never log submitted values.
+                marker=hmac.digest(key,('audit:unknown-challenge:'+t).encode(),'sha256')
+                if one("""INSERT INTO throttle VALUES(scope(),%s,1,now()+interval '5 minutes')
+                       ON CONFLICT(tenant,bucket) DO UPDATE SET until_at=excluded.until_at
+                       WHERE throttle.until_at<=now() RETURNING hits""",marker):
+                    audit(None,'unknown or expired member challenge')
+                return deny
+            identity=handle
+        else:
+            identity=b.get('email',b.get('login','')).strip().lower()
         bucket=hmac.digest(key,('quota:'+t+path+identity).encode(),'sha256')
         hits,=one("""INSERT INTO throttle VALUES(scope(),%s,1,now()+interval '5 minutes')
          ON CONFLICT(tenant,bucket) DO UPDATE SET
@@ -113,29 +141,38 @@ def transact(db,t,path,b,token,key):
             if hits==11: audit(None,'rate limit '+path)
             return 429,{'error':'Wait five minutes before retrying.'},None
     if path=='/v1/challenges':
-        if not identity.endswith('@example.test') or not identity.split('@')[0].isalnum(): raise ValueError
-        code=secrets.token_urlsafe(24)
+        local, _, domain = identity.partition('@')
+        if domain != 'example.test' or not local.isalnum(): raise ValueError
+        handle=secrets.token_urlsafe(24)
+        code=verification_code(key,t,handle)
         email=hmac.digest(key,(t+identity).encode(),'sha256')
         q("""INSERT INTO challenge(tenant,token,email_key,version)
           SELECT scope(),%s,%s,max(version) FROM terms WHERE tenant=scope()
           ON CONFLICT(tenant,email_key) DO UPDATE SET token=excluded.token,expires=excluded.expires,version=excluded.version""",
-          (digest(code),email))
+          (digest(handle),email))
         # Only synthetic identities. No real email delivery.
         file=ROOT/('mail-'+t+'.txt')
         fd=os.open(file,os.O_CREAT|os.O_TRUNC|os.O_WRONLY|os.O_NOFOLLOW,0o600)
         with os.fdopen(fd,'w') as out: out.write(code+'\n')
-        return 202,{'ok':True},None
+        return 202,{'ok':True,'challenge':handle},None
     if path=='/v1/sessions':
+        if not hmac.compare_digest(verification_code(key,t,handle).encode(),b['code'].encode()):
+            audit(None,'member verification denied')
+            return deny
         row=one("""DELETE FROM challenge WHERE tenant=scope() AND token=%s AND expires>clock_timestamp()
         AND version=%s AND version=(SELECT max(version) FROM terms WHERE tenant=scope()) RETURNING email_key,version""",
-        digest(b['code']),int(b['version']))
+        handle_hash,int(b['version']))
         if not row:
             audit(None,'member verification denied')
             return deny
+        # The one-time handle has been consumed. Remove only its quota.
+        q("DELETE FROM throttle WHERE tenant=scope() AND bucket=%s",(bucket,))
         email,v=row
         q("INSERT INTO member(tenant,id,email_key,email_cipher) VALUES(scope(),%s,%s,%s) ON CONFLICT DO NOTHING",(uuid4(),email,b''))
         person,=one('SELECT id FROM member WHERE tenant=scope() AND email_key=%s',email)
         q('INSERT INTO acceptance(tenant,person,version) VALUES(scope(),%s,%s) ON CONFLICT DO NOTHING',(person,v))
+        # One active session per member. Card codes cascade with the old sessions.
+        q('DELETE FROM web_session WHERE tenant=scope() AND person=%s',(person,))
         return issue(person)
     if path=='/v1/staff':
         row=one("""SELECT c.site,c.actor,salt,verifier,factor_key FROM credential c JOIN staff s USING(tenant,site,actor)
@@ -244,7 +281,7 @@ def app(env,start):
                     raise PermissionError
                 status,result,new=transact(db,tenant,path,body,token,(ROOT/'local.key').read_bytes())
             if new is not None:
-                headers.append(('Set-Cookie',f'{COOKIE}={new}; Path=/; HttpOnly; SameSite=Strict; Max-Age={28800 if new else 0}'))
+                headers.append(('Set-Cookie',f'{COOKIE}={new}; Path=/; HttpOnly; SameSite=Strict; Max-Age={session_seconds(path) if new else 0}'))
             data=json.dumps(result).encode()
     except (ValueError,CookieError):
         status,data=400,b'{"error":"Invalid request."}'
