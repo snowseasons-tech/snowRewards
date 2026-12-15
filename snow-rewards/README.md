@@ -19,7 +19,7 @@ The first suite uses a temporary PostgreSQL cluster in privileged single-user mo
 
 ## Walkthrough
 
-1. Visit http://bean.localhost:8784 in a browser resolving *.localhost to loopback. Request a code for avery@example.test. The terminal prints a temporary directory. Read the code from the mail-*.txt file whose UUID ends in 1. Enter it and accept the demo terms. Codes expire after ten minutes. The file holds only the latest delivery per shop.
+1. Visit http://bean.localhost:8784 in a browser resolving *.localhost to loopback. Request a code for avery@example.test. The terminal prints a temporary directory. Read the code from the mail-*.txt file whose UUID ends in 1. Enter it and accept the demo terms. Use the same form that requested the code. Codes expire after ten minutes. Signing in again ends other member sessions and invalidates their cards in this shop. The file holds only the latest delivery per shop.
 2. Avery has eight qualifying visits. Change the display name, request a card code and refresh it. Sign out and sign back in with the same address and a new verification code. Expect the updated name and eight stamps. A new synthetic address like jordan@example.test starts at zero.
 3. Repeat at http://bottle.localhost:8784 or http://cloud.localhost:8784 using the mail file ending in 2 or 3. Membership data is separate. Neither shop displays incentives. Membership cannot establish legal age.
 4. For staff use the generated staff.json in the private directory. The matching login and password accompany a base32 TOTP secret for SHA-1, six digits and 30-second intervals. These test credentials share a file and are unsuitable for real MFA. The owner can revoke the sample cashier.

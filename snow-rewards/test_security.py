@@ -41,9 +41,12 @@ class Boundary(unittest.TestCase):
         self.assertTrue(self.response(CONTENT_LENGTH='5')[0].startswith('400'))
     def test_denial_audit(self):
         db=Mock()
-        db.execute.return_value.fetchone.side_effect=[(1,),None]
-        status,_,_=server.transact(db,server.HOSTS[self.host],'/v1/sessions',{'code':'fixture-token','version':'1'},b'',b'key')
+        db.execute.return_value.fetchone.side_effect=[(1,),(1,)]
+        status,_,_=server.transact(db,server.HOSTS[self.host],'/v1/sessions',{'challenge':'a'*32,'code':'fixture-token','version':'1'},b'',b'key')
         self.assertEqual(status,401)
+        quota=[c.args[0] for c in db.execute.call_args_list if 'throttle' in c.args[0]]
+        self.assertEqual(len(quota),1)
+        self.assertIn('INSERT INTO throttle',quota[0])
         self.assertEqual(db.execute.call_args.args[1],(None,'member verification denied'))
     def test_no_caching(self):
         status,headers,data=self.response(HTTP_HOST='not-a-shop')
@@ -52,22 +55,24 @@ class Boundary(unittest.TestCase):
         self.assertNotIn(b'not-a-shop',data)
     def test_success_refunds_only_current_bucket(self):
         db=Mock()
-        db.execute.return_value.fetchone.side_effect=[(8,),(b'email',1),('member',)]
+        db.execute.return_value.fetchone.side_effect=[(1,),(8,),(b'email',1),('member',)]
         status,_,raw=server.transact(db,server.HOSTS[self.host],'/v1/sessions',
-            {'code':'test','version':'1'},b'prior',b'key')
+            {'challenge':'a'*32,'code':server.verification_code(b'key',server.HOSTS[self.host],'a'*32),'version':'1'},b'prior',b'key')
         self.assertEqual(status,201)
         calls=[c.args for c in db.execute.call_args_list]
         charge,refund=[c for c in calls if 'throttle' in c[0]]
         self.assertIn('tenant=scope()',refund[0])
         self.assertEqual(charge[1],refund[1])
+        self.assertIn('DELETE FROM throttle',refund[0])
+        self.assertIn(('DELETE FROM web_session WHERE tenant=scope() AND person=%s',('member',)),calls)
         session=next(c for c in calls if 'INSERT INTO web_session' in c[0])
         self.assertEqual(session[1],(server.digest(raw),'member',None,None,28800))
 
     def test_limit_stops_before_issuing(self):
         db=Mock()
-        db.execute.return_value.fetchone.return_value=(11,)
+        db.execute.return_value.fetchone.side_effect=[(1,),(11,)]
         status,_,raw=server.transact(db,server.HOSTS[self.host],'/v1/sessions',
-            {'code':'test','version':'1'},b'prior',b'key')
+            {'challenge':'a'*32,'code':server.verification_code(b'key',server.HOSTS[self.host],'a'*32),'version':'1'},b'prior',b'key')
         self.assertEqual((status,raw),(429,None))
         self.assertFalse(any('web_session' in c.args[0] for c in db.execute.call_args_list))
 
@@ -88,3 +93,27 @@ class Boundary(unittest.TestCase):
         for value in ('user@invalid@example.test','user@example.org'):
             self.assertRaises(ValueError,server.transact,db,server.HOSTS[self.host],
                 '/v1/challenges',{'email':value},b'',b'key')
+
+    def test_unknown_issuer(self):
+        self.assertRaises(ValueError,server.session_seconds,'/unknown')
+
+    def test_unissued_handle_has_bounded_audit(self):
+        db=Mock()
+        db.execute.return_value.fetchone.side_effect=[None,(1,),None,None]
+        status,_,_=server.transact(db,server.HOSTS[self.host],'/v1/sessions',
+            {'challenge':'a'*32,'code':'fixture','version':'1'},b'',b'key')
+        self.assertEqual(status,401)
+        server.transact(db,server.HOSTS[self.host],'/v1/sessions',
+            {'challenge':'b'*32,'code':'fixture','version':'1'},b'',b'key')
+        calls=[c.args for c in db.execute.call_args_list]
+        markers=[
+            c[1] for c in calls if 'WHERE throttle.until_at<=now()' in c[0]]
+        self.assertEqual(len(markers),2)
+        self.assertEqual(markers[0],markers[1])
+        self.assertEqual([c[1] for c in calls if 'INSERT INTO audit' in c[0]],
+            [(None,'unknown or expired member challenge')])
+
+    def test_proof_binding(self):
+        proof=server.verification_code(b'key','shop','a'*32)
+        for tenant,handle in [('other','a'*32),('shop','b'*32)]:
+            self.assertNotEqual(proof,server.verification_code(b'key',tenant,handle))
