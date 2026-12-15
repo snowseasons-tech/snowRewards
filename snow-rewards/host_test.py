@@ -14,7 +14,11 @@ def call(path,data=None,cookie='',host=hosts[0],expected=200,key=None):
         response=with_connection.getresponse()
         result=json.loads(response.read())
         assert response.status==expected,(path,response.status,result)
-        return result,response.getheader('Set-Cookie','').split(';')[0]
+        header=response.getheader('Set-Cookie','')
+        if path in ('staff','sessions','logout') and response.status in (200,201):
+            lifetime={'staff':1800,'sessions':28800,'logout':0}[path]
+            assert {'HttpOnly','SameSite=Strict',f'Max-Age={lifetime}'} <= set(header.split('; '))
+        return result,header.split(';')[0]
     finally:
         with_connection.close()
 
@@ -155,3 +159,11 @@ with ThreadPoolExecutor(2) as pool:
 assert sum(r.get('error')=='full' for r in outcomes)==1
 assert sum('events' in r and r['events'][0]['booked']==1 for r in outcomes)==1
 print('Bottle Club concurrent final-seat check passed')
+
+# The verification budget must remain available to other legitimate members.
+for i in range(12):
+    call('challenges',dict(email=f'check{i}@example.test'),expected=202)
+    code=(ROOT/('mail-'+HOSTS[hosts[0]]+'.txt')).read_text().strip()
+    _,cookie=call('sessions',dict(code=code,version='1'),expected=201)
+    call('logout',{},cookie)
+print('Shared verification budget and cookie lifetime checks passed')

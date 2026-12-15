@@ -23,5 +23,5 @@ git rev-parse "$sha" "$sha^{tree}" > "$out/revision"
     cp SHA256SUMS.txt "$out/build.sha256"
 )
 # Pin the RC artifacts even in shallow checkouts without tags.
-(cd "$tmp" && sha256sum -c docs/stage13.sha256)
+(cd "$tmp" && sha256sum -c docs/chain03.sha256)
 echo "Evidence in $out"

@@ -9,6 +9,10 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 HOSTS = {name+'.localhost:8784': str(UUID(int=i)) for i,name in enumerate(('bean','bottle','cloud'),1)}
 COOKIE='snow_demo'
+
+def session_seconds(path):
+    return 1800 if path == '/v1/staff' else 28800
+
 ROOT=Path(__file__).resolve().parent
 def digest(x):
     return hashlib.sha256(x.encode()).digest()
@@ -88,8 +92,8 @@ def transact(db,t,path,b,token,key):
     def issue(person=None,site=None,actor=None):
         raw=secrets.token_urlsafe(32)
         q('DELETE FROM web_session WHERE tenant=scope() AND token=%s',(token,))
-        q('INSERT INTO web_session(tenant,token,person,site,actor) VALUES(scope(),%s,%s,%s,%s)',
-          (digest(raw),person,site,actor))
+        q('INSERT INTO web_session(tenant,token,person,site,actor,expires) VALUES(scope(),%s,%s,%s,%s,clock_timestamp()+make_interval(secs => %s))',
+          (digest(raw),person,site,actor,session_seconds(path)))
         audit(person or actor,'login')
         return 201,{'ok':True},raw
     deny=(401,{'error':'Sign in again or check your credentials.'},None)
@@ -113,7 +117,8 @@ def transact(db,t,path,b,token,key):
             if hits==11: audit(None,'rate limit '+path)
             return 429,{'error':'Wait five minutes before retrying.'},None
     if path=='/v1/challenges':
-        if not identity.endswith('@example.test') or not identity.split('@')[0].isalnum(): raise ValueError
+        local, _, domain = identity.partition('@')
+        if domain != 'example.test' or not local.isalnum(): raise ValueError
         code=secrets.token_urlsafe(24)
         email=hmac.digest(key,(t+identity).encode(),'sha256')
         q("""INSERT INTO challenge(tenant,token,email_key,version)
@@ -132,6 +137,8 @@ def transact(db,t,path,b,token,key):
         if not row:
             audit(None,'member verification denied')
             return deny
+        # The quota upsert holds this bucket lock until commit. Keep only failures.
+        q("UPDATE throttle SET hits=hits-1 WHERE tenant=scope() AND bucket=%s",(bucket,))
         email,v=row
         q("INSERT INTO member(tenant,id,email_key,email_cipher) VALUES(scope(),%s,%s,%s) ON CONFLICT DO NOTHING",(uuid4(),email,b''))
         person,=one('SELECT id FROM member WHERE tenant=scope() AND email_key=%s',email)
@@ -244,7 +251,7 @@ def app(env,start):
                     raise PermissionError
                 status,result,new=transact(db,tenant,path,body,token,Path('/run/app/local.key').read_bytes())
             if new is not None:
-                headers.append(('Set-Cookie',f'{COOKIE}={new}; Path=/; HttpOnly; SameSite=Strict; Max-Age={28800 if new else 0}'))
+                headers.append(('Set-Cookie',f'{COOKIE}={new}; Path=/; HttpOnly; SameSite=Strict; Max-Age={session_seconds(path) if new else 0}'))
             data=json.dumps(result).encode()
     except (ValueError,CookieError):
         status,data=400,b'{"error":"Invalid request."}'

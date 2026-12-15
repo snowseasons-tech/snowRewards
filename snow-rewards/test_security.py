@@ -50,3 +50,41 @@ class Boundary(unittest.TestCase):
         self.assertTrue(status.startswith('400'))
         self.assertEqual(headers['Cross-Origin-Resource-Policy'],'same-origin')
         self.assertNotIn(b'not-a-shop',data)
+    def test_success_refunds_only_current_bucket(self):
+        db=Mock()
+        db.execute.return_value.fetchone.side_effect=[(8,),(b'email',1),('member',)]
+        status,_,raw=server.transact(db,server.HOSTS[self.host],'/v1/sessions',
+            {'code':'test','version':'1'},b'prior',b'key')
+        self.assertEqual(status,201)
+        calls=[c.args for c in db.execute.call_args_list]
+        charge,refund=[c for c in calls if 'throttle' in c[0]]
+        self.assertIn('tenant=scope()',refund[0])
+        self.assertEqual(charge[1],refund[1])
+        session=next(c for c in calls if 'INSERT INTO web_session' in c[0])
+        self.assertEqual(session[1],(server.digest(raw),'member',None,None,28800))
+
+    def test_limit_stops_before_issuing(self):
+        db=Mock()
+        db.execute.return_value.fetchone.return_value=(11,)
+        status,_,raw=server.transact(db,server.HOSTS[self.host],'/v1/sessions',
+            {'code':'test','version':'1'},b'prior',b'key')
+        self.assertEqual((status,raw),(429,None))
+        self.assertFalse(any('web_session' in c.args[0] for c in db.execute.call_args_list))
+
+    def test_staff_session(self):
+        from unittest.mock import patch
+        db=Mock()
+        db.execute.return_value.fetchone.side_effect=[(1,),('site','actor',b'salt',b'ok','seed'),('actor',)]
+        with patch.object(server,'password',return_value=b'ok'),patch.object(server,'otp',return_value='123456'):
+            status,_,raw=server.transact(db,server.HOSTS[self.host],'/v1/staff',
+                {'login':'owner','password':'fixture','otp':'123456'},b'prior',b'key')
+        self.assertEqual(status,201)
+        session=next(c.args for c in db.execute.call_args_list if 'INSERT INTO web_session' in c.args[0])
+        self.assertEqual(session[1],(server.digest(raw),None,'site','actor',1800))
+
+    def test_synthetic_address_boundary(self):
+        db=Mock()
+        db.execute.return_value.fetchone.return_value=(1,)
+        for value in ('user@invalid@example.test','user@example.org'):
+            self.assertRaises(ValueError,server.transact,db,server.HOSTS[self.host],
+                '/v1/challenges',{'email':value},b'',b'key')
